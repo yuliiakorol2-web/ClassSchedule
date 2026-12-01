@@ -13,6 +13,7 @@ namespace lab07
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            Console.InputEncoding = Encoding.Unicode;
             bool running = true;
 
             int[] ids = new int[Capacity];
@@ -34,7 +35,11 @@ namespace lab07
 
                 switch (choice)
                 {
-                    case "1": PrintRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
+                    case "1":
+                        PrintRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+                        PrintTeacherLoads(teachers, count);
+                        Pause();
+                        break;
                     case "2":AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
                     case "3":case "4":case "5":case "6":case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
@@ -229,6 +234,49 @@ namespace lab07
             }
 
             Console.WriteLine($"Додано тестових записів: {added}.");
+        }
+        // Навантаження викладача за тиждень, год: кількість його пар × годин на пару
+        static int CalculateTeacherHours(string[] teachers, int count, string teacher)
+        {
+            int pairs = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (teachers[i] == teacher)
+                {
+                    pairs++;
+                }
+            }
+            return pairs * HoursPerPair;
+        }
+        // true, якщо значення з номером index зустрілося вперше
+        static bool IsFirstOccurrence(string[] items, int index)
+        {
+            for (int i = 0; i < index; i++)
+            {
+                if (items[i] == items[index])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        // Виводить навантаження кожного викладача за тиждень
+        static void PrintTeacherLoads(string[] teachers, int count)
+        {
+            if (count == 0)
+            {
+                return;
+            }
+
+            Console.WriteLine("\nНавантаження викладачів за тиждень:");
+            for (int i = 0; i < count; i++)
+            {
+                if (IsFirstOccurrence(teachers, i))
+                {
+                    int hours = CalculateTeacherHours(teachers, count, teachers[i]);
+                    Console.WriteLine($"{teachers[i],-22}{hours,4} год");
+                }
+            }
         }
     }
 }
