@@ -40,6 +40,7 @@ namespace lab07
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
+                    case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
                     case "0":running = false;break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -63,6 +64,7 @@ namespace lab07
             Console.WriteLine("7 - зберегти у файл");
             Console.WriteLine("8 - завантажити з файлу");
             Console.WriteLine("9 - експорт у CSV");
+            Console.WriteLine("10 - заповнити тестовими записами");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -190,6 +192,43 @@ namespace lab07
                 Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeIds[i],4}");
             }
             Console.WriteLine($"\nЗаписів: {count}.");
+        }
+        // Заповнює сховище готовими записами без запитань
+        static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
+            ref int count, ref int nextId, int capacity)
+        {
+            string[] testSubjects = {"ОПАМ", "Математика", "Українська мова", "Інформатика", "Фізика", "Біологія", "Англійська мова" };
+            string[] testTeachers = {"Біла С.В.", "Мавроматі М.Д.", "Якубишин М.В.", "Лукавська А.В.", "Мишко І.Ф.", "Чечур П.Ю.", "Дорогих Л.М." };
+            string[] testGroups = {"КН-23", "КН-23", "КН-21", "СП-21", "КН-23", "КН-11", "КН-21" };
+            string[] testDays = {"Пн", "Вт", "Вт", "Ср", "Чт", "Чт", "Пт" };
+            int[] testPairs = {1, 2, 3, 4, 2, 3, 4};
+            string[] testRooms = {"312", "327", "316", "308", "303", "301", "346" };
+            int[] testTypes = {1, 2, 3, 3, 2, 1, 2 };
+
+            int added = 0;
+            for (int i = 0; i < testSubjects.Length; i++)
+            {
+                if (count == capacity)
+                {
+                    Console.WriteLine("Місця більше немає.");
+                    break;
+                }
+
+                ids[count] = nextId;
+                subjects[count] = testSubjects[i];
+                teachers[count] = testTeachers[i];
+                groups[count] = testGroups[i];
+                days[count] = testDays[i];
+                pairNumbers[count] = testPairs[i];
+                rooms[count] = testRooms[i];
+                typeIds[count] = testTypes[i];
+                count++;
+                nextId++;
+                added++;
+            }
+
+            Console.WriteLine($"Додано тестових записів: {added}.");
         }
     }
 }
