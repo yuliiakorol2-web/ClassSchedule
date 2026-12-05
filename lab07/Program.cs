@@ -41,7 +41,8 @@ namespace lab07
                         Pause();
                         break;
                     case "2":AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
-                    case "3":case "4":case "5":case "6":case "7":case "8":case "9":
+                    case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
+                    case "4":case "5":case "6":case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
@@ -219,6 +220,94 @@ namespace lab07
                 }
             }
             return -1;
+        }
+        // Питає спосіб пошуку й викликає потрібний метод
+        static void SearchRecords(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            Console.WriteLine("1 - за частиною прізвища викладача");
+            Console.WriteLine("2 - за діапазоном номера пари");
+            int mode = ReadInt("Спосіб пошуку (1–2): ", 1, 2);
+
+            if (mode == 1)
+            {
+                SearchByTeacher(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+            }
+            else
+            {
+                SearchByPairRange(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+            }
+        }
+        // Пошук викладача
+        static void SearchByTeacher(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+        {
+            string query = ReadText("Частина прізвища викладача: ", 1);
+
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (teachers[i].Contains(query))
+                {
+                    if (found == 0)
+                    {
+                        PrintTableHeader();
+                    }
+                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine("Нічого не знайдено.");
+            }
+            else
+            {
+                Console.WriteLine($"\nЗнайдено записів: {found}.");
+            }
+        }
+        // Пошук за діапазоном номера пари
+        static void SearchByPairRange(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+        {
+            int from = ReadInt("Номер пари від (1–7): ", 1, 7);
+            int to = ReadInt("Номер пари до (1–7): ", 1, 7);
+
+            if (from > to)
+            {
+                Console.WriteLine("Нижня межа більша за верхню, пошук не виконано.");
+                return;
+            }
+
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (pairNumbers[i] >= from && pairNumbers[i] <= to)
+                {
+                    if (found == 0)
+                    {
+                        PrintTableHeader();
+                    }
+                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine("Нічого не знайдено.");
+            }
+            else
+            {
+                Console.WriteLine($"\nЗнайдено записів: {found}.");
+            }
         }
         // Заповнює сховище готовими записами без запитань
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
