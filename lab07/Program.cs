@@ -42,7 +42,8 @@ namespace lab07
                         break;
                     case "2":AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
                     case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
-                    case "4":case "5":case "6":case "7":case "8":case "9":
+                    case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
+                    case "5":case "6":case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
@@ -133,23 +134,106 @@ namespace lab07
         // Читає день тижня зі списку допустимих значень
         static string ReadDay(string prompt)
         {
-            string[] allowed = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
+            
             while (true)
             {
                 Console.Write(prompt);
+                string day = NormalizeDay(Console.ReadLine());
+                if (day != null)
+                {
+                    return day;
+                }
+                Console.WriteLine("Потрібен день тижня: Пн, Вт, Ср, Чт, Пт, Сб.");
+            }
+        }
+        // Повертає день у правильному написанні або null, якщо такого дня немає
+        static string NormalizeDay(string input)
+        {
+            if (input == null)
+            {
+                return null;
+            }
+
+            input = input.Trim();
+            string[] allowed = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
+            for (int i = 0; i < allowed.Length; i++)
+            {
+                if (string.Equals(input, allowed[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return allowed[i];
+                }
+            }
+            return null;
+        }
+        // Показує поточний текст у дужках; порожній Enter лишає його без змін
+        static string ReadTextOrKeep(string prompt, string current, int minLength)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} [{current}]: ");
                 string input = Console.ReadLine();
                 input = input == null ? "" : input.Trim();
-                for (int i = 0; i < allowed.Length; i++)
+
+                if (input == "")
                 {
-                    if (string.Equals(input, allowed[i], StringComparison.OrdinalIgnoreCase))
-                    {
-                        return allowed[i];
-                    }
+                    return current;
+                }
+                if (input.Length >= minLength)
+                {
+                    return input;
+                }
+                Console.WriteLine($"Потрібно щонайменше {minLength} символи.");
+            }
+        }
+
+        // Те саме для дня тижня
+        static string ReadDayOrKeep(string prompt, string current)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} [{current}]: ");
+                string input = Console.ReadLine();
+
+                if (input == null || input.Trim() == "")
+                {
+                    return current;
+                }
+
+                string day = NormalizeDay(input);
+                if (day != null)
+                {
+                    return day;
                 }
                 Console.WriteLine("Потрібен день тижня: Пн, Вт, Ср, Чт, Пт, Сб.");
             }
         }
 
+        // Те саме для цілого числа з межами
+        static int ReadIntOrKeep(string prompt, int current, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} [{current}]: ");
+                string input = Console.ReadLine();
+                input = input == null ? "" : input.Trim();
+
+                if (input == "")
+                {
+                    return current;
+                }
+                if (!int.TryParse(input, out int value))
+                {
+                    Console.WriteLine("Помилка: потрібно ввести ціле число.");
+                    continue;
+                }
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: число має бути від {min} до {max}.");
+                    continue;
+                }
+                return value;
+            }
+        }
         // Додає пару: збирає всі поля в локальні змінні, потім записує в масиви під індексом count
         static void AddRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
             string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
@@ -209,7 +293,7 @@ namespace lab07
         {
             Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeIds[i],4}");
         }
-        // Лінійний пошук запису за номером; повертає індекс або -1, якщо не знайдено
+        // Лінійний пошук запису за номером
         static int FindIndexById(int[] ids, int count, int id)
         {
             for (int i = 0; i < count; i++)
@@ -308,6 +392,35 @@ namespace lab07
             {
                 Console.WriteLine($"\nЗнайдено записів: {found}.");
             }
+        }
+        // Змінює запис за номером
+        static void EditRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            int id = ReadInt("Номер запису: ", 1, int.MaxValue);
+            int index = FindIndexById(ids, count, id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Запису №{id} немає.");
+                return;
+            }
+
+            Console.WriteLine("Порожній Enter лишає поле без змін.");
+            subjects[index] = ReadTextOrKeep("Дисципліна", subjects[index], 2);
+            teachers[index] = ReadTextOrKeep("Викладач", teachers[index], 2);
+            groups[index] = ReadTextOrKeep("Група", groups[index], 2);
+            days[index] = ReadDayOrKeep("День тижня (Пн–Сб)", days[index]);
+            pairNumbers[index] = ReadIntOrKeep("Номер пари (1–7)", pairNumbers[index], 1, 7);
+            rooms[index] = ReadTextOrKeep("Аудиторія", rooms[index], 1);
+            typeIds[index] = ReadIntOrKeep("Код типу заняття (1–3)", typeIds[index], 1, 3);
+
+            Console.WriteLine($"Запис №{id} змінено.");
         }
         // Заповнює сховище готовими записами без запитань
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
