@@ -190,13 +190,35 @@ namespace lab07
                 Console.WriteLine("Записів поки немає.");
                 return;
             }
-
-            Console.WriteLine($"{"№",4} {"Дисципліна",-22}{"Викладач",-18}{"Група",-9}{"День",-6}{"Пара",4} {"Ауд.",-8}{"Тип",4}");
+            PrintTableHeader();
             for (int i = 0; i < count; i++)
             {
-                Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeIds[i],4}");
+                PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
             }
             Console.WriteLine($"\nЗаписів: {count}.");
+        }
+        // Виводить шапку таблиці записів
+        static void PrintTableHeader()
+        {
+            Console.WriteLine($"{"№",4} {"Дисципліна",-22}{"Викладач",-18}{"Група",-9}{"День",-6}{"Пара",4} {"Ауд.",-8}{"Тип",4}");
+        }
+        // Виводить один запис з індексом i
+        static void PrintRow(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int i)
+        {
+            Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeIds[i],4}");
+        }
+        // Лінійний пошук запису за номером; повертає індекс або -1, якщо не знайдено
+        static int FindIndexById(int[] ids, int count, int id)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] == id)
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
         // Заповнює сховище готовими записами без запитань
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
