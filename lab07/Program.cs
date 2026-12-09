@@ -49,6 +49,7 @@ namespace lab07
                         Pause();
                         break;
                     case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
+                    case "11": ShowSummary(ids, teachers, pairNumbers, count); Pause(); break;
                     case "0":running = false;break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -73,6 +74,7 @@ namespace lab07
             Console.WriteLine("8 - завантажити з файлу");
             Console.WriteLine("9 - експорт у CSV");
             Console.WriteLine("10 - заповнити тестовими записами");
+            Console.WriteLine("11 - підсумки");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -545,6 +547,72 @@ namespace lab07
                     Console.WriteLine($"{teachers[i],-22}{hours,4} год");
                 }
             }
+        }
+        //рахує підсумки
+        static void CalculateSummary(int[] ids, int[] pairNumbers, int count,
+            out int records, out int totalHours,
+            out int minValue, out int minId, out int maxValue, out int maxId,
+            out double average)
+        {
+            records = 0;
+            totalHours = 0;
+            minValue = 0;
+            minId = 0;
+            maxValue = 0;
+            maxId = 0;
+            average = 0;
+
+            if (count == 0)
+            {
+                return;
+            }
+
+            minValue = pairNumbers[0];
+            minId = ids[0];
+            maxValue = pairNumbers[0];
+            maxId = ids[0];
+            int sum = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                records++;
+                totalHours += HoursPerPair;
+                sum += pairNumbers[i];
+
+                if (pairNumbers[i] < minValue)
+                {
+                    minValue = pairNumbers[i];
+                    minId = ids[i];
+                }
+                if (pairNumbers[i] > maxValue)
+                {
+                    maxValue = pairNumbers[i];
+                    maxId = ids[i];
+                }
+            }
+
+            average = (double)sum / records;
+        }
+        // Виводить підсумки за розкладом
+        static void ShowSummary(int[] ids, string[] teachers, int[] pairNumbers, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє, підсумків немає.");
+                return;
+            }
+
+            CalculateSummary(ids, pairNumbers, count,
+                out int records, out int totalHours,
+                out int minValue, out int minId, out int maxValue, out int maxId,
+                out double average);
+
+            Console.WriteLine($"Кількість записів: {records}");
+            Console.WriteLine($"Загальне навантаження за тиждень: {totalHours} год");
+            Console.WriteLine($"Найменший номер пари: {minValue} (запис №{minId})");
+            Console.WriteLine($"Найбільший номер пари: {maxValue} (запис №{maxId})");
+            Console.WriteLine($"Середній номер пари: {average:F2}");
+            PrintTeacherLoads(teachers, count);
         }
     }
 }
