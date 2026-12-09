@@ -43,7 +43,8 @@ namespace lab07
                     case "2":AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
                     case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
                     case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
-                    case "5":case "6":case "7":case "8":case "9":
+                    case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count); Pause(); break;
+                    case "6":case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
@@ -421,6 +422,49 @@ namespace lab07
             typeIds[index] = ReadIntOrKeep("Код типу заняття (1–3)", typeIds[index], 1, 3);
 
             Console.WriteLine($"Запис №{id} змінено.");
+        }
+        // Видаляє запис за номером
+        static void DeleteRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, ref int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє.");
+                return;
+            }
+
+            int id = ReadInt("Номер запису: ", 1, int.MaxValue);
+            int index = FindIndexById(ids, count, id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Запису №{id} немає.");
+                return;
+            }
+
+            Console.Write($"Видалити запис №{id} ({subjects[index]}, {teachers[index]})? (так/ні): ");
+            string answer = Console.ReadLine();
+            answer = answer == null ? "" : answer.Trim().ToLower();
+            if (answer != "так")
+            {
+                Console.WriteLine("Скасовано.");
+                return;
+            }
+
+            // Усе після видаленого зсуваємо на одну позицію вліво в усіх паралельних масивах
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                subjects[i] = subjects[i + 1];
+                teachers[i] = teachers[i + 1];
+                groups[i] = groups[i + 1];
+                days[i] = days[i + 1];
+                pairNumbers[i] = pairNumbers[i + 1];
+                rooms[i] = rooms[i + 1];
+                typeIds[i] = typeIds[i + 1];
+            }
+            count--;
+
+            Console.WriteLine($"Запис №{id} видалено. Лишилося записів: {count}.");
         }
         // Заповнює сховище готовими записами без запитань
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
