@@ -7,9 +7,10 @@ namespace lab07
     {
         //триває одна пара
         const int HoursPerPair = 2;
-       
         // Місткість масиву значень
         const int Capacity = 100;
+        // Місткість довідника типів заняття
+        const int CatCapacity = 20;
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -26,6 +27,11 @@ namespace lab07
             int[] typeIds = new int[Capacity];   //код типу заняття
             int count = 0;                       //скільки записів зайнято
             int nextId = 1;                      //наступний номер запису
+            int[] catIds = new int[CatCapacity];
+            string[] catNames = new string[CatCapacity];
+            bool[] catActive = new bool[CatCapacity];
+            int catCount = 0;       // скільки позицій у довіднику
+            int nextCatId = 1;      // наступний код позиції
 
             while (running)
             {
@@ -50,6 +56,7 @@ namespace lab07
                         break;
                     case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
                     case "11": ShowSummary(ids, teachers, pairNumbers, count); Pause(); break;
+                    case "12": ManageCategories(catIds, catNames, catActive, ref catCount, ref nextCatId); Pause(); break;
                     case "0":running = false;break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -75,6 +82,7 @@ namespace lab07
             Console.WriteLine("9 - експорт у CSV");
             Console.WriteLine("10 - заповнити тестовими записами");
             Console.WriteLine("11 - підсумки");
+            Console.WriteLine("12 - довідник типів заняття");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -613,6 +621,83 @@ namespace lab07
             Console.WriteLine($"Найбільший номер пари: {maxValue} (запис №{maxId})");
             Console.WriteLine($"Середній номер пари: {average:F2}");
             PrintTeacherLoads(teachers, count);
+        }
+        // Шукає позицію довідника за кодом
+        static int CategoryIndex(int[] catIds, int catCount, int id)
+        {
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catIds[i] == id)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        // Виводить усі позиції довідника з позначкою активності
+        static void PrintCategories(int[] catIds, string[] catNames, bool[] catActive, int catCount)
+        {
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"Код",4} {"Назва",-20}{"Активна",8}");
+            for (int i = 0; i < catCount; i++)
+            {
+                Console.WriteLine($"{catIds[i],4} {catNames[i],-20}{(catActive[i] ? "так" : "ні"),8}");
+            }
+        }
+
+        // Додає позицію
+        static void AddCategory(int[] catIds, string[] catNames, bool[] catActive,
+            ref int catCount, ref int nextCatId)
+        {
+            if (catCount == CatCapacity)
+            {
+                Console.WriteLine("Довідник заповнений.");
+                return;
+            }
+
+            string name = ReadText("Назва типу заняття: ", 2);
+
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catNames[i].ToLower() == name.ToLower())
+                {
+                    Console.WriteLine("Така позиція вже є.");
+                    return;
+                }
+            }
+
+            catIds[catCount] = nextCatId;
+            catNames[catCount] = name;
+            catActive[catCount] = true;
+            catCount++;
+            nextCatId++;
+
+            Console.WriteLine($"Додано позицію №{catIds[catCount - 1]}.");
+        }
+        // Підменю довідника
+        static void ManageCategories(int[] catIds, string[] catNames, bool[] catActive,
+            ref int catCount, ref int nextCatId)
+        {
+            Console.WriteLine("Довідник типів заняття");
+            Console.WriteLine("1 - переглянути позиції");
+            Console.WriteLine("2 - додати позицію");
+            int choice = ReadInt("Ваш вибір (1–2): ", 1, 2);
+            Console.WriteLine();
+
+            if (choice == 1)
+            {
+                PrintCategories(catIds, catNames, catActive, catCount);
+            }
+            else
+            {
+                AddCategory(catIds, catNames, catActive, ref catCount, ref nextCatId);
+            }
         }
     }
 }
