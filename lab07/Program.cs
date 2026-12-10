@@ -680,6 +680,32 @@ namespace lab07
 
             Console.WriteLine($"Додано позицію №{catIds[catCount - 1]}.");
         }
+        // Вимикає позицію
+        static void DisableCategory(int[] catIds, string[] catNames, bool[] catActive, int catCount)
+        {
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник порожній.");
+                return;
+            }
+
+            PrintCategories(catIds, catNames, catActive, catCount);
+            int id = ReadInt("Код позиції для вимкнення: ", 1, int.MaxValue);
+            int index = CategoryIndex(catIds, catCount, id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Позиції №{id} немає.");
+                return;
+            }
+            if (!catActive[index])
+            {
+                Console.WriteLine("Позиція вже вимкнена.");
+                return;
+            }
+
+            catActive[index] = false;
+            Console.WriteLine($"Позицію «{catNames[index]}» вимкнено. У старих записах її назва лишається.");
+        }
         // Підменю довідника
         static void ManageCategories(int[] catIds, string[] catNames, bool[] catActive,
             ref int catCount, ref int nextCatId)
@@ -687,16 +713,21 @@ namespace lab07
             Console.WriteLine("Довідник типів заняття");
             Console.WriteLine("1 - переглянути позиції");
             Console.WriteLine("2 - додати позицію");
-            int choice = ReadInt("Ваш вибір (1–2): ", 1, 2);
+            Console.WriteLine("3 - вимкнути позицію");
+            int choice = ReadInt("Ваш вибір (1–3): ", 1, 3);
             Console.WriteLine();
 
             if (choice == 1)
             {
                 PrintCategories(catIds, catNames, catActive, catCount);
             }
-            else
+            else if (choice == 2)
             {
                 AddCategory(catIds, catNames, catActive, ref catCount, ref nextCatId);
+            }
+            else
+            {
+                DisableCategory(catIds, catNames, catActive, catCount);
             }
         }
     }
