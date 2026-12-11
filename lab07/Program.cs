@@ -46,15 +46,15 @@ namespace lab07
                         PrintTeacherLoads(teachers, count);
                         Pause();
                         break;
-                    case "2":AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
+                    case "2": AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, ref count, ref nextId, Capacity); Pause(); break;
                     case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
-                    case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
+                    case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, count); Pause(); break;
                     case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count); Pause(); break;
                     case "6":case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
-                    case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, ref nextId, Capacity); Pause(); break;
+                    case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, ref catCount, ref nextCatId, ref count, ref nextId, Capacity); Pause(); break;
                     case "11": ShowSummary(ids, teachers, pairNumbers, count); Pause(); break;
                     case "12": ManageCategories(catIds, catNames, catActive, ref catCount, ref nextCatId); Pause(); break;
                     case "0":running = false;break;
@@ -248,11 +248,17 @@ namespace lab07
         // Додає пару: збирає всі поля в локальні змінні, потім записує в масиви під індексом count
         static void AddRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
             string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
+            int[] catIds, string[] catNames, bool[] catActive, int catCount,
             ref int count, ref int nextId, int capacity)
         {
             if (count == capacity)
             {
                 Console.WriteLine("Сховище заповнене, видаліть щось зайве.");
+                return;
+            }
+            if (CountActive(catActive, catCount) == 0)
+            {
+                Console.WriteLine("Довідник порожній або всі типи вимкнені. Спершу додайте тип заняття (пункт 12).");
                 return;
             }
 
@@ -262,7 +268,7 @@ namespace lab07
             string day = ReadDay("День тижня (Пн–Сб): ");
             int pairNumber = ReadInt("Номер пари (1–7): ", 1, 7);
             string room = ReadText("Аудиторія: ", 1);
-            int typeId = ReadInt("Код типу заняття (1–3): ", 1, 3);
+            int typeId = ReadCategoryId(catIds, catNames, catActive, catCount);
 
             ids[count] = nextId;
             subjects[count] = subject;
@@ -406,7 +412,7 @@ namespace lab07
         }
         // Змінює запис за номером
         static void EditRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, bool[] catActive, int catCount, int count)
         {
             if (count == 0)
             {
@@ -429,7 +435,7 @@ namespace lab07
             days[index] = ReadDayOrKeep("День тижня (Пн–Сб)", days[index]);
             pairNumbers[index] = ReadIntOrKeep("Номер пари (1–7)", pairNumbers[index], 1, 7);
             rooms[index] = ReadTextOrKeep("Аудиторія", rooms[index], 1);
-            typeIds[index] = ReadIntOrKeep("Код типу заняття (1–3)", typeIds[index], 1, 3);
+            typeIds[index] = ReadCategoryIdOrKeep(catIds, catNames, catActive, catCount, typeIds[index]);
 
             Console.WriteLine($"Запис №{id} змінено.");
         }
@@ -479,8 +485,22 @@ namespace lab07
         // Заповнює сховище готовими записами без запитань
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
             string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
+            int[] catIds, string[] catNames, bool[] catActive, ref int catCount, ref int nextCatId,
             ref int count, ref int nextId, int capacity)
         {
+            if (catCount == 0)
+            {
+                string[] defaults = { "Лекція", "Практична", "Лабораторна" };
+                for (int i = 0; i < defaults.Length; i++)
+                {
+                    catIds[catCount] = nextCatId;
+                    catNames[catCount] = defaults[i];
+                    catActive[catCount] = true;
+                    catCount++;
+                    nextCatId++;
+                }
+                Console.WriteLine("Довідник типів заняття заповнено.");
+            }
             string[] testSubjects = {"ОПАМ", "Математика", "Українська мова", "Інформатика", "Фізика", "Біологія", "Англійська мова" };
             string[] testTeachers = {"Біла С.В.", "Мавроматі М.Д.", "Якубишин М.В.", "Лукавська А.В.", "Мишко І.Ф.", "Чечур П.Ю.", "Дорогих Л.М." };
             string[] testGroups = {"КН-23", "КН-23", "КН-21", "СП-21", "КН-23", "КН-11", "КН-21" };
@@ -505,7 +525,7 @@ namespace lab07
                 days[count] = testDays[i];
                 pairNumbers[count] = testPairs[i];
                 rooms[count] = testRooms[i];
-                typeIds[count] = testTypes[i];
+                typeIds[count] = catIds[(testTypes[i] - 1) % catCount];
                 count++;
                 nextId++;
                 added++;
@@ -728,6 +748,88 @@ namespace lab07
             else
             {
                 DisableCategory(catIds, catNames, catActive, catCount);
+            }
+        }
+
+        // Скільки в довіднику активних позицій
+        static int CountActive(bool[] catActive, int catCount)
+        {
+            int active = 0;
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catActive[i])
+                {
+                    active++;
+                }
+            }
+            return active;
+        }
+
+        // Назва позиції за кодом; для неіснуючого коду повертає "(невідома)"
+        static string CategoryName(int[] catIds, string[] catNames, int catCount, int id)
+        {
+            int index = CategoryIndex(catIds, catCount, id);
+            if (index == -1)
+            {
+                return "(невідома)";
+            }
+            return catNames[index];
+        }
+
+        // Виводить перелік активних позицій
+        static void PrintActiveCategories(int[] catIds, string[] catNames, bool[] catActive, int catCount)
+        {
+            Console.WriteLine("Типи заняття:");
+            for (int i = 0; i < catCount; i++)
+            {
+                if (catActive[i])
+                {
+                    Console.WriteLine($"  {catIds[i]} - {catNames[i]}");
+                }
+            }
+        }
+
+        // Показує перелік і читає код активної позиції
+        static int ReadCategoryId(int[] catIds, string[] catNames, bool[] catActive, int catCount)
+        {
+            PrintActiveCategories(catIds, catNames, catActive, catCount);
+            while (true)
+            {
+                int id = ReadInt("Код типу заняття: ", 1, int.MaxValue);
+                int index = CategoryIndex(catIds, catCount, id);
+                if (index != -1 && catActive[index])
+                {
+                    return id;
+                }
+                Console.WriteLine("Такого активного типу немає, оберіть код зі списку.");
+            }
+        }
+        //порожній Enter лишає поточний код
+        static int ReadCategoryIdOrKeep(int[] catIds, string[] catNames, bool[] catActive,
+            int catCount, int current)
+        {
+            PrintActiveCategories(catIds, catNames, catActive, catCount);
+            while (true)
+            {
+                Console.Write($"Тип заняття [{CategoryName(catIds, catNames, catCount, current)}]: ");
+                string input = Console.ReadLine();
+                input = input == null ? "" : input.Trim();
+
+                if (input == "")
+                {
+                    return current;
+                }
+                if (!int.TryParse(input, out int id))
+                {
+                    Console.WriteLine("Помилка: потрібно ввести ціле число.");
+                    continue;
+                }
+                int index = CategoryIndex(catIds, catCount, id);
+                if (index != -1 && catActive[index])
+                {
+                    return id;
+                }
+                Console.WriteLine("Такого активного типу немає, оберіть код зі списку.");
             }
         }
     }
