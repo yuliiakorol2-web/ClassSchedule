@@ -42,12 +42,12 @@ namespace lab07
                 switch (choice)
                 {
                     case "1":
-                        PrintRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+                        PrintRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
                         PrintTeacherLoads(teachers, count);
                         Pause();
                         break;
                     case "2": AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, ref count, ref nextId, Capacity); Pause(); break;
-                    case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count); Pause(); break;
+                    case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count); Pause(); break;
                     case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, count); Pause(); break;
                     case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count); Pause(); break;
                     case "6":case "7":case "8":case "9":
@@ -285,7 +285,7 @@ namespace lab07
         }
         // Виводить усі записи таблицею
         static void PrintRecords(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
         {
             if (count == 0)
             {
@@ -295,20 +295,22 @@ namespace lab07
             PrintTableHeader();
             for (int i = 0; i < count; i++)
             {
-                PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
+                PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, i);
             }
             Console.WriteLine($"\nЗаписів: {count}.");
         }
         // Виводить шапку таблиці записів
         static void PrintTableHeader()
         {
-            Console.WriteLine($"{"№",4} {"Дисципліна",-22}{"Викладач",-18}{"Група",-9}{"День",-6}{"Пара",4} {"Ауд.",-8}{"Тип",4}");
+            Console.WriteLine($"{"№",4} {"Дисципліна",-22}{"Викладач",-18}{"Група",-9}{"День",-6}{"Пара",4} {"Ауд.",-8}{"Тип заняття",-14}");
         }
-        // Виводить один запис з індексом i
+        // Виводить один запис і тип заняття показується назвою
         static void PrintRow(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int i)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
+            int[] catIds, string[] catNames, int catCount, int i)
         {
-            Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeIds[i],4}");
+            string typeName = CategoryName(catIds, catNames, catCount, typeIds[i]);
+            Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeName,-14}");
         }
         // Лінійний пошук запису за номером
         static int FindIndexById(int[] ids, int count, int id)
@@ -324,7 +326,7 @@ namespace lab07
         }
         // Питає спосіб пошуку й викликає потрібний метод
         static void SearchRecords(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
         {
             if (count == 0)
             {
@@ -338,16 +340,16 @@ namespace lab07
 
             if (mode == 1)
             {
-                SearchByTeacher(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+                SearchByTeacher(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
             }
             else
             {
-                SearchByPairRange(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, count);
+                SearchByPairRange(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
             }
         }
         // Пошук викладача
         static void SearchByTeacher(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
         {
             string query = ReadText("Частина прізвища викладача: ", 1);
 
@@ -360,7 +362,7 @@ namespace lab07
                     {
                         PrintTableHeader();
                     }
-                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
+                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, i);
                     found++;
                 }
             }
@@ -376,7 +378,7 @@ namespace lab07
         }
         // Пошук за діапазоном номера пари
         static void SearchByPairRange(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
         {
             int from = ReadInt("Номер пари від (1–7): ", 1, 7);
             int to = ReadInt("Номер пари до (1–7): ", 1, 7);
@@ -396,7 +398,7 @@ namespace lab07
                     {
                         PrintTableHeader();
                     }
-                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, i);
+                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, i);
                     found++;
                 }
             }
