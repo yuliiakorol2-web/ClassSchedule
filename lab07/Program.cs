@@ -50,7 +50,8 @@ namespace lab07
                     case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count); Pause(); break;
                     case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, count); Pause(); break;
                     case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count); Pause(); break;
-                    case "6":case "7":case "8":case "9":
+                    case "6": ShowPivot(days, typeIds, catIds, catNames, catCount, count); Pause(); break;
+                    case "7":case "8":case "9":
                         Console.WriteLine("Поки не зроблено.");
                         Pause();
                         break;
@@ -166,7 +167,7 @@ namespace lab07
             }
 
             input = input.Trim();
-            string[] allowed = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
+            string[] allowed = DayNames();
             for (int i = 0; i < allowed.Length; i++)
             {
                 if (string.Equals(input, allowed[i], StringComparison.OrdinalIgnoreCase))
@@ -468,7 +469,7 @@ namespace lab07
                 return;
             }
 
-            // Усе після видаленого зсуваємо на одну позицію вліво в усіх паралельних масивах
+            // Усе після видаленого зсуваємо на одну позицію вліво 
             for (int i = index; i < count - 1; i++)
             {
                 ids[i] = ids[i + 1];
@@ -833,6 +834,119 @@ namespace lab07
                 }
                 Console.WriteLine("Такого активного типу немає, оберіть код зі списку.");
             }
+        }
+        // Список днів тижня
+        static string[] DayNames()
+        {
+            return new string[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб" };
+        }
+
+        // Номер дня тижня (0..5) або -1
+        static int DayIndex(string day)
+        {
+            string[] names = DayNames();
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (names[i] == day)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+        //Зведена таблицю
+        static int[,] BuildGrid(string[] days, int[] typeIds, int[] catIds, int catCount, int count, int mode)
+        {
+            int[,] grid = new int[catCount, DayNames().Length];
+            int weight = mode == 1 ? 1 : HoursPerPair;
+
+            for (int k = 0; k < count; k++)
+            {
+                int row = CategoryIndex(catIds, catCount, typeIds[k]);
+                int col = DayIndex(days[k]);
+                if (row >= 0 && col >= 0)
+                {
+                    grid[row, col] += weight;
+                }
+            }
+            return grid;
+        }
+        // Виводить зведену таблицю з підсумком рядка,стовпців і загальний
+        static void PrintGrid(int[,] grid, string[] catNames)
+        {
+            int rows = grid.GetLength(0);
+            int cols = grid.GetLength(1);
+            string[] dayNames = DayNames();
+
+            Console.Write($"{"Тип заняття",-16}");
+            for (int j = 0; j < cols; j++)
+            {
+                Console.Write($"{dayNames[j],6}");
+            }
+            Console.WriteLine($"{"Разом",8}");
+
+            int[] colTotals = new int[cols];   // підсумки стовпців
+            int grandTotal = 0;                // загальний підсумок
+
+            for (int i = 0; i < rows; i++)
+            {
+                int rowTotal = 0;              // свій для кожного рядка
+                Console.Write($"{catNames[i],-16}");
+                for (int j = 0; j < cols; j++)
+                {
+                    Console.Write($"{grid[i, j],6}");
+                    rowTotal += grid[i, j];
+                    colTotals[j] += grid[i, j];
+                }
+                Console.WriteLine($"{rowTotal,8}");
+                grandTotal += rowTotal;
+            }
+
+            Console.WriteLine(new string('-', 16 + 6 * cols + 8));
+            Console.Write($"{"Разом",-16}");
+            for (int j = 0; j < cols; j++)
+            {
+                Console.Write($"{colTotals[j],6}");
+            }
+            Console.WriteLine($"{grandTotal,8}");
+
+            int sumCols = 0;
+            for (int j = 0; j < cols; j++)
+            {
+                sumCols += colTotals[j];
+            }
+            Console.WriteLine($"\nПеревірка: сума по рядках {grandTotal}, сума по стовпцях {sumCols} — {(grandTotal == sumCols ? "збігається" : "НЕ збігається")}.");
+        }
+        // Питає режим,показує таблицю
+        static void ShowPivot(string[] days, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
+        {
+            if (catCount == 0)
+            {
+                Console.WriteLine("Довідник порожній, таблицю не побудувати.");
+                return;
+            }
+            if (count == 0)
+            {
+                Console.WriteLine("Записів поки немає.");
+                return;
+            }
+
+            Console.WriteLine("1 - кількість пар");
+            Console.WriteLine("2 - навантаження, год");
+            int mode = ReadInt("Що показувати (1–2): ", 1, 2);
+            Console.WriteLine();
+
+            int[,] grid = BuildGrid(days, typeIds, catIds, catCount, count, mode);
+            if (mode == 1)
+            {
+                Console.WriteLine("Зведена таблиця: кількість пар за типом заняття і днем тижня");
+            }
+            else
+            {
+                Console.WriteLine("Зведена таблиця: навантаження (год) за типом заняття і днем тижня");
+            }
+            Console.WriteLine();
+            PrintGrid(grid, catNames);
         }
     }
 }
