@@ -366,7 +366,7 @@ namespace lab07
             int found = 0;
             for (int i = 0; i < count; i++)
             {
-                if (teachers[i].Contains(query))
+                if (teachers[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     if (found == 0)
                     {
@@ -379,7 +379,7 @@ namespace lab07
 
             if (found == 0)
             {
-                Console.WriteLine("Нічого не знайдено.");
+                Console.WriteLine($"За запитом «{query}» нічого не знайдено.");
             }
             else
             {
@@ -697,7 +697,7 @@ namespace lab07
 
             for (int i = 0; i < catCount; i++)
             {
-                if (catNames[i].ToLower() == name.ToLower())
+                if (string.Equals(catNames[i], name, StringComparison.OrdinalIgnoreCase))
                 {
                     Console.WriteLine("Така позиція вже є.");
                     return;
