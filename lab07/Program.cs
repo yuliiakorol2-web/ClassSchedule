@@ -123,14 +123,10 @@ namespace lab07
             while (true)
             {
                 Console.Write(prompt);
-                string input = Console.ReadLine();
-                if (input != null)
+                string input = Normalize(Console.ReadLine());
+                if (input.Length >= minLength)
                 {
-                    input = input.Trim();
-                    if (input.Length >= minLength)
-                    {
-                        return input;
-                    }
+                    return input;
                 }
                 if (minLength <= 1)
                 {
@@ -142,7 +138,21 @@ namespace lab07
                 }
             }
         }
+        // Прибирає пробіли по краях і стискає подвійні пробіли всередині
+        static string Normalize(string input)
+        {
+            if (input == null)
+            {
+                return "";
+            }
 
+            string result = input.Trim();
+            while (result.Contains("  "))
+            {
+                result = result.Replace("  ", " ");
+            }
+            return result;
+        }
         // Читає день тижня зі списку допустимих значень
         static string ReadDay(string prompt)
         {
@@ -183,8 +193,7 @@ namespace lab07
             while (true)
             {
                 Console.Write($"{prompt} [{current}]: ");
-                string input = Console.ReadLine();
-                input = input == null ? "" : input.Trim();
+                string input = Normalize(Console.ReadLine());
 
                 if (input == "")
                 {
