@@ -153,6 +153,15 @@ namespace lab07
             }
             return result;
         }
+        // Обрізає задовге значення і доповнює коротке
+        static string Fit(string value, int width)
+        {
+            if (value.Length <= width)
+            {
+                return value.PadRight(width);
+            }
+            return value.Substring(0, width - 1) + "…";
+        }
         // Читає день тижня зі списку допустимих значень
         static string ReadDay(string prompt)
         {
@@ -320,7 +329,7 @@ namespace lab07
             int[] catIds, string[] catNames, int catCount, int i)
         {
             string typeName = CategoryName(catIds, catNames, catCount, typeIds[i]);
-            Console.WriteLine($"{ids[i],4} {subjects[i],-22}{teachers[i],-18}{groups[i],-9}{days[i],-6}{pairNumbers[i],4} {rooms[i],-8}{typeName,-14}");
+            Console.WriteLine($"{ids[i],4} {Fit(subjects[i], 21)} {Fit(teachers[i], 17)} {Fit(groups[i], 8)} {days[i],-6}{pairNumbers[i],4} {Fit(rooms[i], 7)} {Fit(typeName, 14)}");
         }
         // Лінійний пошук запису за номером
         static int FindIndexById(int[] ids, int count, int id)
@@ -584,7 +593,7 @@ namespace lab07
                 if (IsFirstOccurrence(teachers, i))
                 {
                     int hours = CalculateTeacherHours(teachers, count, teachers[i]);
-                    Console.WriteLine($"{teachers[i],-22}{hours,4} год");
+                    Console.WriteLine($"{Fit(teachers[i], 21)} {hours,4} год");
                 }
             }
         }
@@ -679,7 +688,7 @@ namespace lab07
             Console.WriteLine($"{"Код",4} {"Назва",-20}{"Активна",8}");
             for (int i = 0; i < catCount; i++)
             {
-                Console.WriteLine($"{catIds[i],4} {catNames[i],-20}{(catActive[i] ? "так" : "ні"),8}");
+                Console.WriteLine($"{catIds[i],4} {Fit(catNames[i], 19)} {(catActive[i] ? "так" : "ні"),8}");
             }
         }
 
@@ -900,7 +909,7 @@ namespace lab07
             for (int i = 0; i < rows; i++)
             {
                 int rowTotal = 0;              // свій для кожного рядка
-                Console.Write($"{catNames[i],-16}");
+                Console.Write($"{Fit(catNames[i], 15)} ");
                 for (int j = 0; j < cols; j++)
                 {
                     Console.Write($"{grid[i, j],6}");
