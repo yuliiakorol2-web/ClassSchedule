@@ -445,15 +445,20 @@ namespace lab07
 
             Console.WriteLine("1 - за частиною прізвища викладача");
             Console.WriteLine("2 - за діапазоном номера пари");
-            int mode = ReadInt("Спосіб пошуку (1–2): ", 1, 2);
+            Console.WriteLine("3 - у всіх текстових полях");
+            int mode = ReadInt("Спосіб пошуку (1–3): ", 1, 3);
 
             if (mode == 1)
             {
                 SearchByTeacher(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
             }
-            else
+            else if (mode == 2)
             {
                 SearchByPairRange(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
+            }
+            else
+            {
+                SearchAnywhere(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count);
             }
         }
         // Пошук викладача
@@ -515,6 +520,57 @@ namespace lab07
             if (found == 0)
             {
                 Console.WriteLine("Нічого не знайдено.");
+            }
+            else
+            {
+                Console.WriteLine($"\nЗнайдено записів: {found}.");
+            }
+        }
+        // Порівняння без урахування регістру: будь-де у значенні або тільки з початку
+        static bool Matches(string value, string query, bool startsOnly)
+        {
+            if (startsOnly)
+            {
+                return value.StartsWith(query, StringComparison.OrdinalIgnoreCase);
+            }
+            return value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // Шукає один запит в усіх текстових полях і показує у якому нашлося
+        static void SearchAnywhere(int[] ids, string[] subjects, string[] teachers, string[] groups,
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, int catCount, int count)
+        {
+            string query = ReadText("Що шукати: ", 1);
+            int position = ReadInt("Де шукати: 1 - будь-де у значенні, 2 - тільки з початку (1–2): ", 1, 2);
+            bool startsOnly = position == 2;
+
+            int found = 0;
+            for (int i = 0; i < count; i++)
+            {
+                string typeName = CategoryName(catIds, catNames, catCount, typeIds[i]);
+                string fields = "";
+                if (Matches(subjects[i], query, startsOnly)) { fields += "дисципліна, "; }
+                if (Matches(teachers[i], query, startsOnly)) { fields += "викладач, "; }
+                if (Matches(groups[i], query, startsOnly)) { fields += "група, "; }
+                if (Matches(days[i], query, startsOnly)) { fields += "день, "; }
+                if (Matches(rooms[i], query, startsOnly)) { fields += "аудиторія, "; }
+                if (Matches(typeName, query, startsOnly)) { fields += "тип заняття, "; }
+
+                if (fields != "")
+                {
+                    if (found == 0)
+                    {
+                        PrintTableHeader();
+                    }
+                    PrintRow(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, i);
+                    Console.WriteLine($"     збіг у полі: {fields.Substring(0, fields.Length - 2)}");
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"За запитом «{query}» нічого не знайдено.");
             }
             else
             {
