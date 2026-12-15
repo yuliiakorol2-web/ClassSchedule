@@ -11,6 +11,12 @@ namespace lab07
         const int Capacity = 100;
         // Місткість довідника типів заняття
         const int CatCapacity = 20;
+        // Найбільша довжина текстового поля
+        const int MaxTextLength = 60;
+        // Види текстових полів
+        const int KindName = 1;     // букви, пробіли, дефіси, апострофи
+        const int KindPerson = 2;   //крапка
+        const int KindCode = 3;     // літери, цифри, дефіс
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -153,6 +159,79 @@ namespace lab07
             }
             return result;
         }
+        // Перевіряє вміст тексту залежно від виду поля
+        static bool IsValidText(string value, int kind)
+        {
+            int letters = 0;
+            int digits = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (char.IsLetter(c))
+                {
+                    letters++;
+                }
+                else if (kind == KindCode && char.IsDigit(c))
+                {
+                    digits++;
+                }
+                else if (c == '-')
+                {
+                    continue;
+                }
+                else if (kind != KindCode && (c == ' ' || c == '\'' || c == '’'))
+                {
+                    continue;
+                }
+                else if (kind == KindPerson && c == '.')
+                {
+                    continue;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            if (kind == KindCode)
+            {
+                return letters + digits >= 1;
+            }
+            return letters >= 2;
+        }
+
+        // Пояснює яке правило порушено
+        static string RuleMessage(int kind)
+        {
+            if (kind == KindCode)
+            {
+                return "Допустимі лише літери, цифри й дефіс.";
+            }
+            if (kind == KindPerson)
+            {
+                return "Допустимі літери, пробіли, дефіси, апострофи й крапки; щонайменше дві літери.";
+            }
+            return "Допустимі літери, пробіли, дефіси й апострофи; щонайменше дві літери.";
+        }
+
+        // Читає текстове поле і перевіряє
+        static string ReadField(string prompt, int minLength, int kind)
+        {
+            while (true)
+            {
+                string value = ReadText(prompt, minLength);
+                if (value.Length > MaxTextLength)
+                {
+                    Console.WriteLine($"Не більше {MaxTextLength} символів.");
+                    continue;
+                }
+                if (IsValidText(value, kind))
+                {
+                    return value;
+                }
+                Console.WriteLine(RuleMessage(kind));
+            }
+        }
         // Обрізає задовге значення і доповнює коротке
         static string Fit(string value, int width)
         {
@@ -197,7 +276,7 @@ namespace lab07
             return null;
         }
         // Показує поточний текст у дужках; порожній Enter лишає його без змін
-        static string ReadTextOrKeep(string prompt, string current, int minLength)
+        static string ReadTextOrKeep(string prompt, string current, int minLength, int kind)
         {
             while (true)
             {
@@ -208,11 +287,22 @@ namespace lab07
                 {
                     return current;
                 }
-                if (input.Length >= minLength)
+                if (input.Length < minLength)
                 {
-                    return input;
+                    Console.WriteLine($"Потрібно щонайменше {minLength} символи.");
+                    continue;
                 }
-                Console.WriteLine($"Потрібно щонайменше {minLength} символи.");
+                if (input.Length > MaxTextLength)
+                {
+                    Console.WriteLine($"Не більше {MaxTextLength} символів.");
+                    continue;
+                }
+                if (!IsValidText(input, kind))
+                {
+                    Console.WriteLine(RuleMessage(kind));
+                    continue;
+                }
+                return input;
             }
         }
 
@@ -281,12 +371,12 @@ namespace lab07
                 return;
             }
 
-            string subject = ReadText("Дисципліна: ", 2);
-            string teacher = ReadText("Викладач: ", 2);
-            string group = ReadText("Група: ", 2);
+            string subject = ReadField("Дисципліна: ", 2, KindName);
+            string teacher = ReadField("Викладач: ", 2, KindPerson);
+            string group = ReadField("Група: ", 2, KindCode);
             string day = ReadDay("День тижня (Пн–Сб): ");
             int pairNumber = ReadInt("Номер пари (1–7): ", 1, 7);
-            string room = ReadText("Аудиторія: ", 1);
+            string room = ReadField("Аудиторія: ", 1, KindCode);
             int typeId = ReadCategoryId(catIds, catNames, catActive, catCount);
 
             ids[count] = nextId;
@@ -450,12 +540,12 @@ namespace lab07
             }
 
             Console.WriteLine("Порожній Enter лишає поле без змін.");
-            subjects[index] = ReadTextOrKeep("Дисципліна", subjects[index], 2);
-            teachers[index] = ReadTextOrKeep("Викладач", teachers[index], 2);
-            groups[index] = ReadTextOrKeep("Група", groups[index], 2);
+            subjects[index] = ReadTextOrKeep("Дисципліна", subjects[index], 2, KindName);
+            teachers[index] = ReadTextOrKeep("Викладач", teachers[index], 2, KindPerson);
+            groups[index] = ReadTextOrKeep("Група", groups[index], 2, KindCode);
             days[index] = ReadDayOrKeep("День тижня (Пн–Сб)", days[index]);
             pairNumbers[index] = ReadIntOrKeep("Номер пари (1–7)", pairNumbers[index], 1, 7);
-            rooms[index] = ReadTextOrKeep("Аудиторія", rooms[index], 1);
+            rooms[index] = ReadTextOrKeep("Аудиторія", rooms[index], 1, KindCode);
             typeIds[index] = ReadCategoryIdOrKeep(catIds, catNames, catActive, catCount, typeIds[index]);
 
             Console.WriteLine($"Запис №{id} змінено.");
@@ -560,7 +650,7 @@ namespace lab07
             int pairs = 0;
             for (int i = 0; i < count; i++)
             {
-                if (teachers[i] == teacher)
+                if (string.Equals(teachers[i], teacher, StringComparison.OrdinalIgnoreCase))
                 {
                     pairs++;
                 }
@@ -572,7 +662,7 @@ namespace lab07
         {
             for (int i = 0; i < index; i++)
             {
-                if (items[i] == items[index])
+                if (string.Equals(items[i], items[index], StringComparison.OrdinalIgnoreCase))
                 {
                     return false;
                 }
@@ -702,7 +792,7 @@ namespace lab07
                 return;
             }
 
-            string name = ReadText("Назва типу заняття: ", 2);
+            string name = ReadField("Назва типу заняття: ", 2, KindName);
 
             for (int i = 0; i < catCount; i++)
             {
