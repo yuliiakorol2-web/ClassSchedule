@@ -17,6 +17,10 @@ namespace lab07
         const int KindName = 1;     // букви, пробіли, дефіси, апострофи
         const int KindPerson = 2;   //крапка
         const int KindCode = 3;     // літери, цифри, дефіс
+        // Користувачі
+        const int UserCapacity = 20;
+        const string RoleUser = "користувач";
+        const string RoleAdmin = "адміністратор";
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -38,10 +42,31 @@ namespace lab07
             bool[] catActive = new bool[CatCapacity];
             int catCount = 0;       // скільки позицій у довіднику
             int nextCatId = 1;      // наступний код позиції
+            // Користувачі: паралельні масиви, як і для записів
+            int[] userIds = new int[UserCapacity];
+            string[] logins = new string[UserCapacity];
+            int[] hashes = new int[UserCapacity];          // відбитки, самих паролів немає
+            string[] fullNames = new string[UserCapacity];
+            string[] roles = new string[UserCapacity];
+            bool[] userActive = new bool[UserCapacity];
+            int userCount = 0;
+            int nextUserId = 1;
 
+            // Якщо користувачів немає, програма сама створює першого адміністратора
+            CreateAdmin(userIds, logins, hashes, fullNames, roles, userActive, ref userCount, ref nextUserId);
+
+            //жодна дія меню недоступна якщо не увійдено
+            int currentUser = StartMenu(logins, hashes, userActive, userCount);
+            if (currentUser == -1)
+            {
+                Console.WriteLine("До побачення.");
+                return;
+            }
+            string currentLogin = logins[currentUser];
+            string currentRole = roles[currentUser];
             while (running)
             {
-                ShowMenu();
+                ShowMenu(currentLogin, currentRole);
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
@@ -76,7 +101,7 @@ namespace lab07
         }
         
         // Виводить головне меню
-        static void ShowMenu()
+        static void ShowMenu(string login, string role)
         {
             Console.WriteLine("=== Розклад занять ===");
             Console.WriteLine("1 - показати всі записи");
@@ -1160,6 +1185,107 @@ namespace lab07
 
             Console.WriteLine();
             PrintCodes(text);
+        }
+        // Відбиток пароля: зберігаємо число, а не сам пароль
+        static int PasswordHash(string password)
+        {
+            int hash = 7;
+            for (int i = 0; i < password.Length; i++)
+            {
+                hash = hash * 31 + (int)password[i];
+            }
+            return hash;
+        }
+
+        // Читає пароль без показу символів: на екрані зірочки, Backspace працює
+        static string ReadPassword(string prompt)
+        {
+            Console.Write(prompt);
+            string password = "";
+            while (true)
+            {
+                ConsoleKeyInfo key = Console.ReadKey(true);
+                if (key.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    return password;
+                }
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (password.Length > 0)
+                    {
+                        password = password.Substring(0, password.Length - 1);
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+                password += key.KeyChar;
+                Console.Write("*");
+            }
+        }
+        // Створює першого адміністратора, якщо в сховищі немає жодного користувача
+        static void CreateAdmin(int[] userIds, string[] logins, int[] hashes, string[] fullNames,
+            string[] roles, bool[] userActive, ref int userCount, ref int nextUserId)
+        {
+            if (userCount != 0)
+            {
+                return;
+            }
+
+            userIds[userCount] = nextUserId;
+            logins[userCount] = "admin";
+            hashes[userCount] = PasswordHash("12345");
+            fullNames[userCount] = "Адміністратор";
+            roles[userCount] = RoleAdmin;
+            userActive[userCount] = true;
+            userCount++;
+            nextUserId++;
+        }
+
+        // Вхід
+        static int Login(string[] logins, int[] hashes, bool[] userActive, int userCount)
+        {
+            string login = ReadText("Логін: ", 1);
+            string password = ReadPassword("Пароль: ");
+            int hash = PasswordHash(password);
+
+            for (int i = 0; i < userCount; i++)
+            {
+                if (string.Equals(logins[i], login, StringComparison.OrdinalIgnoreCase)
+                    && hashes[i] == hash
+                    && userActive[i])
+                {
+                    return i;
+                }
+            }
+            Console.WriteLine("Неправильний логін або пароль.");
+            return -1;
+        }
+
+        // Меню на старті
+        static int StartMenu(string[] logins, int[] hashes, bool[] userActive, int userCount)
+        {
+            while (true)
+            {
+                Console.WriteLine("=== Розклад занять: вхід ===");
+                Console.WriteLine("1 - увійти");
+                Console.WriteLine("0 - вихід");
+                int choice = ReadInt("Ваш вибір (0–1): ", 0, 1);
+                Console.WriteLine();
+
+                if (choice == 0)
+                {
+                    return -1;
+                }
+
+                int index = Login(logins, hashes, userActive, userCount);
+                if (index != -1)
+                {
+                    Console.Clear();
+                    return index;
+                }
+                Pause();
+            }
         }
     }
 }
