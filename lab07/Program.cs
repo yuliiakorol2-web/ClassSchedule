@@ -64,6 +64,7 @@ namespace lab07
                     case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, ref catCount, ref nextCatId, ref count, ref nextId, Capacity); Pause(); break;
                     case "11": ShowSummary(ids, teachers, pairNumbers, count); Pause(); break;
                     case "12": ManageCategories(catIds, catNames, catActive, ref catCount, ref nextCatId); Pause(); break;
+                    case "13": ShowCodes(); Pause(); break;
                     case "0":running = false;break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -90,6 +91,7 @@ namespace lab07
             Console.WriteLine("10 - заповнити тестовими записами");
             Console.WriteLine("11 - підсумки");
             Console.WriteLine("12 - довідник типів заняття");
+            Console.WriteLine("13 - дослід: коди символів");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -1111,6 +1113,53 @@ namespace lab07
             }
             Console.WriteLine();
             PrintGrid(grid, catNames);
+        }
+        // Таблиця: символ, його код Unicode і скільки байтів він займає в UTF-8
+        static void PrintCodes(string text)
+        {
+            Console.WriteLine($"{"Символ",8}{"Код",10}{"Байти",8}");
+
+            int symbols = 0;
+            int bytes = 0;
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                string symbol = text[i].ToString();
+                int code = (int)text[i];
+
+                // Емодзі в рядку займає дві позиції, тому беремо обидві разом
+                if (i + 1 < text.Length && char.IsSurrogatePair(text[i], text[i + 1]))
+                {
+                    symbol = text.Substring(i, 2);
+                    code = char.ConvertToUtf32(text[i], text[i + 1]);
+                    i++;
+                }
+
+                int size = Encoding.UTF8.GetByteCount(symbol);
+                Console.WriteLine($"{symbol,8}{code,10}{size,8}");
+
+                symbols++;
+                bytes += size;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine($"Символів: {symbols}");
+            Console.WriteLine($"Байтів у UTF-8: {bytes}");
+        }
+
+        // Питає рядок і виводить для нього таблицю
+        static void ShowCodes()
+        {
+            Console.Write("Введіть рядок: ");
+            string text = Console.ReadLine();
+            if (text == null || text == "")
+            {
+                Console.WriteLine("Порожній рядок.");
+                return;
+            }
+
+            Console.WriteLine();
+            PrintCodes(text);
         }
     }
 }
