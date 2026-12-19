@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Text;
 
 namespace lab07
@@ -77,19 +78,22 @@ namespace lab07
                         PrintTeacherLoads(teachers, count);
                         Pause();
                         break;
-                    case "2": AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, ref count, ref nextId, Capacity); Pause(); break;
+                    case "2": AddRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, ref count, ref nextId, Capacity, currentRole); Pause(); break;
                     case "3": SearchRecords(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catCount, count); Pause(); break;
-                    case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, count); Pause(); break;
-                    case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count); Pause(); break;
+                    case "4": EditRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, catCount, count, currentRole); Pause(); break;
+                    case "5": DeleteRecord(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, ref count, currentRole); Pause(); break;
                     case "6": ShowPivot(days, typeIds, catIds, catNames, catCount, count); Pause(); break;
                     case "7":case "8":case "9":
-                        Console.WriteLine("Поки не зроблено.");
+                        if (!NotAdmin(currentRole))
+                        {
+                            Console.WriteLine("Поки не зроблено.");
+                        }
                         Pause();
                         break;
-                    case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, ref catCount, ref nextCatId, ref count, ref nextId, Capacity); Pause(); break;
-                    case "11": ShowSummary(ids, teachers, pairNumbers, count); Pause(); break;
-                    case "12": ManageCategories(catIds, catNames, catActive, ref catCount, ref nextCatId); Pause(); break;
-                    case "13": ShowCodes(); Pause(); break;
+                    case "10": FillTestData(ids, subjects, teachers, groups, days, pairNumbers, rooms, typeIds, catIds, catNames, catActive, ref catCount, ref nextCatId, ref count, ref nextId, Capacity, currentRole); Pause(); break;
+                    case "11": ShowSummary(ids, teachers, pairNumbers, count, currentRole); Pause(); break;
+                    case "12": ManageCategories(catIds, catNames, catActive, ref catCount, ref nextCatId, currentRole); Pause(); break;
+                    case "13": ShowCodes(currentRole); Pause(); break;
                     case "0":running = false;break;
                     default:
                         Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -103,20 +107,32 @@ namespace lab07
         // Виводить головне меню
         static void ShowMenu(string login, string role)
         {
+            bool admin = role == RoleAdmin;
+
             Console.WriteLine("=== Розклад занять ===");
+            Console.WriteLine($"Користувач: {login} ({role})");
             Console.WriteLine("1 - показати всі записи");
-            Console.WriteLine("2 - додати запис");
+            if (admin)
+            {
+                Console.WriteLine("2 - додати запис");
+            }
             Console.WriteLine("3 - знайти за умовою");
-            Console.WriteLine("4 - змінити запис");
-            Console.WriteLine("5 - видалити запис");
+            if (admin)
+            {
+                Console.WriteLine("4 - змінити запис");
+                Console.WriteLine("5 - видалити запис");
+            }
             Console.WriteLine("6 - зведена таблиця");
-            Console.WriteLine("7 - зберегти у файл");
-            Console.WriteLine("8 - завантажити з файлу");
-            Console.WriteLine("9 - експорт у CSV");
-            Console.WriteLine("10 - заповнити тестовими записами");
-            Console.WriteLine("11 - підсумки");
-            Console.WriteLine("12 - довідник типів заняття");
-            Console.WriteLine("13 - дослід: коди символів");
+            if (admin)
+            {
+                Console.WriteLine("7 - зберегти у файл");
+                Console.WriteLine("8 - завантажити з файлу");
+                Console.WriteLine("9 - експорт у CSV");
+                Console.WriteLine("10 - заповнити тестовими записами");
+                Console.WriteLine("11 - підсумки");
+                Console.WriteLine("12 - довідник типів заняття");
+                Console.WriteLine("13 - дослід: коди символів");
+            }
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -385,8 +401,12 @@ namespace lab07
         static void AddRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
             string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
             int[] catIds, string[] catNames, bool[] catActive, int catCount,
-            ref int count, ref int nextId, int capacity)
+            ref int count, ref int nextId, int capacity, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             if (count == capacity)
             {
                 Console.WriteLine("Сховище заповнене, видаліть щось зайве.");
@@ -606,8 +626,12 @@ namespace lab07
         }
         // Змінює запис за номером
         static void EditRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, bool[] catActive, int catCount, int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, int[] catIds, string[] catNames, bool[] catActive, int catCount, int count, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             if (count == 0)
             {
                 Console.WriteLine("Сховище порожнє.");
@@ -635,8 +659,12 @@ namespace lab07
         }
         // Видаляє запис за номером
         static void DeleteRecord(int[] ids, string[] subjects, string[] teachers, string[] groups,
-            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, ref int count)
+            string[] days, int[] pairNumbers, string[] rooms, int[] typeIds, ref int count, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             if (count == 0)
             {
                 Console.WriteLine("Сховище порожнє.");
@@ -680,8 +708,12 @@ namespace lab07
         static void FillTestData(int[] ids, string[] subjects, string[] teachers, string[] groups,
             string[] days, int[] pairNumbers, string[] rooms, int[] typeIds,
             int[] catIds, string[] catNames, bool[] catActive, ref int catCount, ref int nextCatId,
-            ref int count, ref int nextId, int capacity)
+            ref int count, ref int nextId, int capacity, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             if (catCount == 0)
             {
                 string[] defaults = { "Лекція", "Практична", "Лабораторна" };
@@ -816,8 +848,12 @@ namespace lab07
             average = (double)sum / records;
         }
         // Виводить підсумки за розкладом
-        static void ShowSummary(int[] ids, string[] teachers, int[] pairNumbers, int count)
+        static void ShowSummary(int[] ids, string[] teachers, int[] pairNumbers, int count, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             if (count == 0)
             {
                 Console.WriteLine("Сховище порожнє, підсумків немає.");
@@ -922,8 +958,12 @@ namespace lab07
         }
         // Підменю довідника
         static void ManageCategories(int[] catIds, string[] catNames, bool[] catActive,
-            ref int catCount, ref int nextCatId)
+            ref int catCount, ref int nextCatId, string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             Console.WriteLine("Довідник типів заняття");
             Console.WriteLine("1 - переглянути позиції");
             Console.WriteLine("2 - додати позицію");
@@ -1173,8 +1213,12 @@ namespace lab07
         }
 
         // Питає рядок і виводить для нього таблицю
-        static void ShowCodes()
+        static void ShowCodes(string role)
         {
+            if (NotAdmin(role))
+            {
+                return;
+            }
             Console.Write("Введіть рядок: ");
             string text = Console.ReadLine();
             if (text == null || text == "")
@@ -1346,6 +1390,16 @@ namespace lab07
             nextUserId++;
 
             Console.WriteLine($"Користувача {login} створено.");
+        }
+        // true, якщо роль не адміністратор: тоді дію виконувати не можна
+        static bool NotAdmin(string role)
+        {
+            if (role == RoleAdmin)
+            {
+                return false;
+            }
+            Console.WriteLine("Немає доступу: це може зробити лише адміністратор.");
+            return true;
         }
     }
 }
