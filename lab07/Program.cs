@@ -56,7 +56,7 @@ namespace lab07
             CreateAdmin(userIds, logins, hashes, fullNames, roles, userActive, ref userCount, ref nextUserId);
 
             //жодна дія меню недоступна якщо не увійдено
-            int currentUser = StartMenu(logins, hashes, userActive, userCount);
+            int currentUser = StartMenu(userIds, logins, hashes, fullNames, roles, userActive, ref userCount, ref nextUserId);
             if (currentUser == -1)
             {
                 Console.WriteLine("До побачення.");
@@ -1263,14 +1263,16 @@ namespace lab07
         }
 
         // Меню на старті
-        static int StartMenu(string[] logins, int[] hashes, bool[] userActive, int userCount)
+        static int StartMenu(int[] userIds, string[] logins, int[] hashes, string[] fullNames,
+            string[] roles, bool[] userActive, ref int userCount, ref int nextUserId)
         {
             while (true)
             {
                 Console.WriteLine("=== Розклад занять: вхід ===");
                 Console.WriteLine("1 - увійти");
+                Console.WriteLine("2 - зареєструватися");
                 Console.WriteLine("0 - вихід");
-                int choice = ReadInt("Ваш вибір (0–1): ", 0, 1);
+                int choice = ReadInt("Ваш вибір (0–1): ", 0, 2);
                 Console.WriteLine();
 
                 if (choice == 0)
@@ -1278,14 +1280,72 @@ namespace lab07
                     return -1;
                 }
 
-                int index = Login(logins, hashes, userActive, userCount);
-                if (index != -1)
+                if (choice == 1)
                 {
-                    Console.Clear();
-                    return index;
+                    int index = Login(logins, hashes, userActive, userCount);
+                    if (index != -1)
+                    {
+                        Console.Clear();
+                        return index;
+                    }
                 }
+                else
+                {
+                    Register(userIds, logins, hashes, fullNames, roles, userActive, ref userCount, ref nextUserId);
+                }
+
                 Pause();
             }
+        }
+        // Реєстрація нового користувача; роль завжди "користувач", її не питаємо
+        static void Register(int[] userIds, string[] logins, int[] hashes, string[] fullNames,
+            string[] roles, bool[] userActive, ref int userCount, ref int nextUserId)
+        {
+            if (userCount == UserCapacity)
+            {
+                Console.WriteLine("Більше користувачів додати не можна.");
+                return;
+            }
+
+            string login = ReadText("Логін: ", 3);
+            if (login.Length > 20)
+            {
+                Console.WriteLine("Логін не може бути довшим за 20 символів.");
+                return;
+            }
+            for (int i = 0; i < userCount; i++)
+            {
+                if (string.Equals(logins[i], login, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine("Такий логін уже зайнятий.");
+                    return;
+                }
+            }
+
+            string password = ReadPassword("Пароль: ");
+            if (password.Length < 4)
+            {
+                Console.WriteLine("Пароль закороткий, потрібно щонайменше 4 символи.");
+                return;
+            }
+
+            string fullName = ReadField("Прізвище та ім'я: ", 2, KindName);
+            if (fullName.Length > 40)
+            {
+                Console.WriteLine("Не більше 40 символів.");
+                return;
+            }
+
+            userIds[userCount] = nextUserId;
+            logins[userCount] = login;
+            hashes[userCount] = PasswordHash(password);
+            fullNames[userCount] = fullName;
+            roles[userCount] = RoleUser;
+            userActive[userCount] = true;
+            userCount++;
+            nextUserId++;
+
+            Console.WriteLine($"Користувача {login} створено.");
         }
     }
 }
